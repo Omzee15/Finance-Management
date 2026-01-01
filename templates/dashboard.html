@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f5f5f5;
+            padding-top: 50px;
+        }
+        .upload-container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 30px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .upload-icon {
+            font-size: 48px;
+            color: #007bff;
+            margin-bottom: 20px;
+        }
+        .file-input-wrapper {
+            margin: 20px 0;
+        }
+        .instructions {
+            margin-top: 20px;
+            text-align: left;
+            font-size: 14px;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="upload-container">
+            <div class="upload-icon">
+                <i class="bi bi-cloud-arrow-up"></i>
+                📊
+            </div>
+            <h2>Expense Tracker</h2>
+            <p>Upload your bank statement CSV file to analyze your spending patterns</p>
+            
+            <form action="/upload" method="post" enctype="multipart/form-data">
+                <div class="file-input-wrapper">
+                    <input type="file" name="file" class="form-control" accept=".csv" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Upload & Analyze</button>
+            </form>
+            
+            <div class="instructions">
+                <h5>CSV Format Requirements:</h5>
+                <p>Your CSV file should have the following columns:</p>
+                <ol>
+                    <li>Type: "Credit" or "Debit"</li>
+                    <li>Description: Transaction details</li>
+                    <li>Amount: Transaction amount</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+
+# templates/dashboard.html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f5f5f5;
+            padding: 20px 0;
+        }
+        .dashboard-container {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .stats-card {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            color: white;
+            text-align: center;
+        }
+        .income-card {
+            background-color: #28a745;
+        }
+        .expense-card {
+            background-color: #dc3545;
+        }
+        .balance-card {
+            background-color: #007bff;
+        }
+        .category-card {
+            background-color: #6610f2;
+        }
+        .chart-container {
+            margin-bottom: 30px;
+        }
+        .suggestions-container {
+            background-color: #f8f9fa;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin-top: 20px;
+        }
+        h4 {
+            margin-bottom: 20px;
+        }
+        .chart-img {
+            max-width: 100%;
+            height: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="dashboard-container">
+                    <h2 class="text-center mb-4">Expense Analysis Dashboard</h2>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="stats-card income-card">
+                                <h5>Total Income</h5>
+                                <h3>${{ "%.2f"|format(summary_stats.total_income) }}</h3>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stats-card expense-card">
+                                <h5>Total Expenses</h5>
+                                <h3>${{ "%.2f"|format(summary_stats.total_expenses) }}</h3>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stats-card balance-card">
+                                <h5>Net Cash Flow</h5>
+                                <h3>${{ "%.2f"|format(summary_stats.net_cashflow) }}</h3>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stats-card category-card">
+                                <h5>Highest Expense</h5>
+                                <h3>{{ summary_stats.highest_expense_category }}</h3>
+                                <p>${{ "%.2f"|format(summary_stats.highest_expense_category_amount) }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <div class="dashboard-container chart-container">
+                    <h4>Spending by Category</h4>
+                    <img src="data:image/png;base64,{{ charts.category_pie }}" alt="Category Distribution" class="chart-img">
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="dashboard-container chart-container">
+                    <h4>Monthly Spending Trend</h4>
+                    <img src="data:image/png;base64,{{ charts.monthly_trend }}" alt="Monthly Trend" class="chart-img">
+                </div>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <div class="dashboard-container chart-container">
+                    <h4>Top 5 Individual Expenses</h4>
+                    <img src="data:image/png;base64,{{ charts.top_expenses }}" alt="Top Expenses" class="chart-img">
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="dashboard-container">
+                    <h4>Personalized Suggestions</h4>
+                    <div class="suggestions-container">
+                        <p>{{ suggestions|safe }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row mt-3">
+            <div class="col-12 text-center">
+                <a href="/" class="btn btn-primary">Upload Another Statement</a>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
